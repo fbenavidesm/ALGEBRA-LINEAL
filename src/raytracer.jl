@@ -165,6 +165,39 @@ function create_box(center::Vector{Float64}, size_xyz::Vector{Float64}, theta_y:
     return faces
 end
 
+# Estructura Box que representa un cubo tridimensional como un único objeto
+struct Box <: Object
+    center::Vector{Float64}
+    side::Float64
+    color::RGB{Float64}
+    specular::Float64
+    shininess::Float64
+    faces::Vector{Square}
+    
+    # Constructor que genera automáticamente las 6 caras
+    function Box(center::Vector{Float64}, side::Float64, color::RGB{Float64}, specular::Float64, shininess::Float64)
+        faces = create_box(center, [side, side, side], pi/5, pi/10, color, specular, shininess)
+        new(center, side, color, specular, shininess, faces)
+    end
+end
+
+# Intersección Rayo-Caja
+function intersect(ray::Ray, box::Box)
+    t_min = -1.0
+    normal_hit = [0.0, 0.0, 0.0]
+    p_hit = [0.0, 0.0, 0.0]
+    
+    for face in box.faces
+        t, normal, p_int = intersect(ray, face)
+        if t > 0.0 && (t_min < 0.0 || t < t_min)
+            t_min = t
+            normal_hit = normal
+            p_hit = p_int
+        end
+    end
+    return t_min, normal_hit, p_hit
+end
+
 # Función para definir la escena (objetos y luces)
 function define_scene()
     # Definicion de los objetos en la escena (esferas mas separadas entre si)
@@ -180,13 +213,12 @@ function define_scene()
     # Definicion de la gran esfera de fondo (reemplaza a la pared de fondo, color blanco)
     back_sphere = Sphere([0.0, 1.5, -5.0], 5.0, RGB(1.0, 1.0, 1.0), 0.1, 10.0)
     
-    # Generar la caja tridimensional (cubo dorado) flotando arriba y adelante de las esferas
+    # Generar la caja tridimensional (cubo dorado) como un objeto único
     box_center = [0.0, 0.7, 0.95]
-    box_size = [0.45, 0.45, 0.45]
-    box_faces = create_box(box_center, box_size, pi/5, pi/10, RGB(0.9, 0.7, 0.15), 0.4, 30.0)
+    box = Box(box_center, 0.45, RGB(0.9, 0.7, 0.15), 0.4, 30.0)
     
     # Agrupar todos los objetos en una coleccion polimorfica de tipo Object
-    objects = Object[s1, s2, s3, s4, s5, floor_sq, back_sphere, box_faces...]
+    objects = Object[s1, s2, s3, s4, s5, floor_sq, back_sphere, box]
     
     # Tres fuentes de luz puntuales para generar una iluminacion compleja y multiples sombras
     lights = [
