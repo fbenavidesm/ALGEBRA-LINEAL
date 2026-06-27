@@ -327,11 +327,17 @@ function render_scene(objects::Vector{Object}, lights::Vector{Light})
         end
     end
     
-    # Crear plot de la imagen sin ejes ni bordes y guardar en disco
-    p = plot(img, ticks=false, ratio=1, border=:none)
+    # Crear plot de la imagen sin ejes ni bordes y guardar en disco con la resolución configurada
+    p = plot(img, ticks=false, ratio=1, border=:none, size=(width, height))
     savefig(p, "raytracer.png")
     println("Renderizado completado con éxito. Escena guardada como 'raytracer.png'")
 end
+
+function execute()
+    objects, lights = define_scene()
+    render_scene(objects, lights)
+end
+
 
 # Ejecutar automáticamente al correr el script directamente
 if abspath(PROGRAM_FILE) == @__FILE__
