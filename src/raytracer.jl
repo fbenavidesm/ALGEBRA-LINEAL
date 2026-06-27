@@ -165,20 +165,8 @@ function create_box(center::Vector{Float64}, size_xyz::Vector{Float64}, theta_y:
     return faces
 end
 
-# Función principal para renderizar la escena en 3D
-function render_scene()
-    # Definición de la cámara con ángulo e inclinación para ver mejor las sombras
-    camera_origin = [0.1, 1.5, 3.2]
-    look_at = [0.1, -0.2, 0.0]
-    
-    # Base ortonormal de la cámara (para apuntar en la dirección look_at)
-    forward = normalize(look_at - camera_origin)
-    right = normalize(cross(forward, [0.0, 1.0, 0.0]))
-    up = cross(right, forward)
-    
-    # Resolucion de la imagen de salida (alta definicion)
-    width, height = 1600, 1600
-    
+# Función para definir la escena (objetos y luces)
+function define_scene()
     # Definicion de los objetos en la escena (esferas mas separadas entre si)
     s1 = Sphere([0.0, -0.4, 0.4], 0.6, RGB(0.2, 0.7, 0.9), 0.6, 50.0)       # Cian/Azul (centro)
     s2 = Sphere([-2.2, -0.5, 0.1], 0.5, RGB(0.9, 0.3, 0.3), 0.5, 40.0)      # Rojo (extremo izquierdo)
@@ -206,6 +194,24 @@ function render_scene()
         Light([8.0, 10.0, 5.0], RGB(1.0, 1.0, 1.0), 0.45),    # Foco derecho
         Light([0.0, 12.0, 7.0], RGB(1.0, 1.0, 1.0), 0.55)     # Foco central superior
     ]
+    
+    return objects, lights
+end
+
+# Función principal para renderizar la escena en 3D
+# Recibe la lista de objetos y de luces, manteniendo la independencia entre la definición y el algoritmo
+function render_scene(objects::Vector{Object}, lights::Vector{Light})
+    # Definición de la cámara con ángulo e inclinación para ver mejor las sombras
+    camera_origin = [0.1, 1.5, 3.2]
+    look_at = [0.1, -0.2, 0.0]
+    
+    # Base ortonormal de la cámara (para apuntar en la dirección look_at)
+    forward = normalize(look_at - camera_origin)
+    right = normalize(cross(forward, [0.0, 1.0, 0.0]))
+    up = cross(right, forward)
+    
+    # Resolucion de la imagen de salida (alta definicion)
+    width, height = 1600, 1600
     
     # Luz ambiental de relleno
     ambient_color = RGB(0.12, 0.12, 0.15)
@@ -329,5 +335,6 @@ end
 
 # Ejecutar automáticamente al correr el script directamente
 if abspath(PROGRAM_FILE) == @__FILE__
-    render_scene()
+    objects, lights = define_scene()
+    render_scene(objects, lights)
 end
